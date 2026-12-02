@@ -1,0 +1,41 @@
+:root {
+  /* Paleta Aço Industrial & Arco Elétrico */
+  --bg-primary: #0b0f17;
+  --bg-secondary: #121826;
+  --bg-card: rgba(22, 30, 46, 0.72);
+  --bg-card-hover: rgba(30, 41, 62, 0.88);
+  --bg-glass: rgba(15, 22, 36, 0.78);
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-accent: rgba(56, 189, 248, 0.4);
+  --border-weld: rgba(245, 158, 11, 0.45);
+
+  /* Destaques: Arco Elétrico (Ciano) & Faísca de Solda (Âmbar) */
+  --accent-arc: #38bdf8;
+  --accent-arc-glow: rgba(56, 189, 248, 0.22);
+  --accent-weld: #f59e0b;
+  --accent-weld-glow: rgba(245, 158, 11, 0.2);
+
+  /* Feedback semântico */
+  --success: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.14);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --warning: #eab308;
+
+  /* Tipografia */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Layout & Elevação */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --sidebar-width: 260px;
+  --bottom-nav-height: 68px;
+  --transition: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
