@@ -1,36 +1,45 @@
 import fatec2024_1 from './provas/fatec-2024-1.json';
 import fatec2026_1 from './provas/fatec-2026-1.json';
 import fatec2026_2 from './provas/fatec-2026-2.json';
-import type {
-  LetraAlternativa,
-  Prova,
-  Questao,
-  QuestaoEnriquecida,
-} from '../types/fatec';
+import type { LetraAlternativa, QuestaoEnriquecida } from '../types/fatec';
 
-export const PROVAS_OFICIAIS: Prova[] = [
-  fatec2026_2 as Prova,
-  fatec2026_1 as Prova,
-  fatec2024_1 as Prova,
+export type QuestaoBase = Omit<QuestaoEnriquecida, 'provaId' | 'provaTitulo'>;
+
+export interface ProvaOficial {
+  id: string;
+  titulo: string;
+  ano: number;
+  semestre: 1 | 2;
+  dataAplicacao: string;
+  temaRedacao: string;
+  questoes: QuestaoBase[];
+}
+
+export const PROVAS_OFICIAIS: ProvaOficial[] = [
+  fatec2026_2 as ProvaOficial,
+  fatec2026_1 as ProvaOficial,
+  fatec2024_1 as ProvaOficial,
 ];
 
 export const PROVAS = PROVAS_OFICIAIS;
 
-export const PROVAS_POR_ID: Record<string, Prova> = PROVAS_OFICIAIS.reduce(
+export const PROVAS_POR_ID: Record<string, ProvaOficial> = PROVAS_OFICIAIS.reduce(
   (acc, prova) => {
     acc[prova.id] = prova;
     return acc;
   },
-  {} as Record<string, Prova>
+  {} as Record<string, ProvaOficial>
 );
 
-export function getProvaById(id: string): Prova | undefined {
+export function getProvaById(id: string): ProvaOficial | undefined {
   return PROVAS_POR_ID[id];
 }
 
-export function isQuestaoPeso2(
-  questao: Pick<Questao, 'pesoSoldagem' | 'disciplina' | 'disciplinaSecundaria'>
-): boolean {
+export function isQuestaoPeso2(questao: {
+  pesoSoldagem?: number;
+  disciplina: string;
+  disciplinaSecundaria?: string;
+}): boolean {
   if (questao.pesoSoldagem === 2) return true;
   const materiasPeso2 = ['Matemática', 'Física'];
   return (
@@ -42,11 +51,13 @@ export function isQuestaoPeso2(
 
 export function getTodasQuestoes(): QuestaoEnriquecida[] {
   return PROVAS_OFICIAIS.flatMap((prova) =>
-    prova.questoes.map((questao) => ({
-      ...questao,
-      provaId: prova.id,
-      provaTitulo: prova.titulo,
-    }))
+    prova.questoes.map(
+      (questao: QuestaoBase): QuestaoEnriquecida => ({
+        ...questao,
+        provaId: prova.id,
+        provaTitulo: prova.titulo,
+      })
+    )
   );
 }
 
@@ -125,7 +136,7 @@ export const MAPA_PADRAO_BANCAS = {
 };
 
 export function calcularNotaObjetivaSoldagem(
-  prova: Prova,
+  prova: ProvaOficial,
   respostasUsuario: Record<number, LetraAlternativa>
 ): {
   acertosSimples: number;
