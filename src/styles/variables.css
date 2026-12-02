@@ -1,35 +1,40 @@
 :root {
-  /* Paleta Aço Industrial & Arco Elétrico */
-  --bg-primary: #0b0f17;
-  --bg-secondary: #121826;
-  --bg-card: rgba(22, 30, 46, 0.72);
-  --bg-card-hover: rgba(30, 41, 62, 0.88);
-  --bg-glass: rgba(15, 22, 36, 0.78);
+  /* Paleta Clara (Light Glassmorphism • Fatec Soldagem) */
+  --bg-primary: #f1f5f9;
+  --bg-secondary: #e2e8f0;
+  --bg-card: rgba(255, 255, 255, 0.86);
+  --bg-card-hover: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f8fafc;
 
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-accent: rgba(56, 189, 248, 0.4);
-  --border-weld: rgba(245, 158, 11, 0.45);
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-accent: rgba(2, 132, 199, 0.35);
+  --border-weld: rgba(234, 88, 12, 0.35);
 
-  /* Destaques: Arco Elétrico (Ciano) & Faísca de Solda (Âmbar) */
-  --accent-arc: #38bdf8;
-  --accent-arc-glow: rgba(56, 189, 248, 0.22);
-  --accent-weld: #f59e0b;
-  --accent-weld-glow: rgba(245, 158, 11, 0.2);
+  /* Destaques: Arco Elétrico (Azul Cobalto) & Soldagem (Laranja Cobre) */
+  --accent-arc: #0284c7;
+  --accent-arc-hover: #0369a1;
+  --accent-arc-glow: rgba(2, 132, 199, 0.12);
+
+  --accent-weld: #ea580c;
+  --accent-weld-hover: #c2410c;
+  --accent-weld-glow: rgba(234, 88, 12, 0.12);
 
   /* Feedback semântico */
-  --success: #10b981;
-  --success-bg: rgba(16, 185, 129, 0.14);
-  --danger: #ef4444;
-  --danger-bg: rgba(239, 68, 68, 0.14);
-  --warning: #eab308;
+  --success: #16a34a;
+  --success-bg: rgba(22, 163, 74, 0.12);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.1);
+  --warning: #d97706;
 
-  /* Tipografia */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  /* Tipografia com Alto Contraste */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --text-muted: #64748b;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Layout & Elevação */
   --radius-sm: 8px;
@@ -38,4 +43,5 @@
   --sidebar-width: 260px;
   --bottom-nav-height: 68px;
   --transition: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --shadow-card: 0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
 }
