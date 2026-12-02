@@ -38,13 +38,13 @@ export function getProvaById(id: string): ProvaOficial | undefined {
 export function isQuestaoPeso2(questao: {
   pesoSoldagem?: number;
   disciplina: string;
-  disciplinaSecundaria?: string;
+  disciplinaSecundaria?: string | null;
 }): boolean {
   if (questao.pesoSoldagem === 2) return true;
   const materiasPeso2 = ['Matemática', 'Física'];
   return (
     materiasPeso2.includes(questao.disciplina) ||
-    (questao.disciplinaSecundaria !== undefined &&
+    (typeof questao.disciplinaSecundaria === 'string' &&
       materiasPeso2.includes(questao.disciplinaSecundaria))
   );
 }
@@ -80,10 +80,6 @@ export function getTodasDisciplinas(): string[] {
   return Array.from(disciplinas).sort();
 }
 
-/**
- * Mapa consolidado do padrão de cobrança das últimas edições do Vestibular Fatec
- * (Fundação FAT), utilizado pelo Tutor IA para gerar simulados inéditos e planos de estudo.
- */
 export const MAPA_PADRAO_BANCAS = {
   banca: 'Fundação FAT (Centro Paula Souza)',
   formatoAtual: '60 questões objetivas + Redação (dissertativo-argumentativa ou narrativa)',
