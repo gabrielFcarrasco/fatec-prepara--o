@@ -24,7 +24,7 @@ interface SimuladoProps {
 }
 
 const selectStyle: React.CSSProperties = {
-  background: 'rgba(15, 23, 42, 0.9)',
+  background: 'var(--bg-elevated)',
   color: 'var(--text-primary)',
   border: '1px solid var(--border-subtle)',
   borderRadius: 'var(--radius-sm)',
@@ -172,7 +172,7 @@ export default function Simulado({ onRegistrarResposta, questoesExtras = [] }: S
             rows={4}
             style={{
               width: '100%',
-              background: 'rgba(10, 14, 22, 0.85)',
+              background: 'var(--bg-elevated)',
               border: '1px solid var(--border-subtle)',
               borderRadius: 'var(--radius-sm)',
               color: 'var(--text-primary)',
@@ -211,7 +211,7 @@ export default function Simulado({ onRegistrarResposta, questoesExtras = [] }: S
               <div
                 style={{
                   padding: 14,
-                  background: 'rgba(11, 15, 23, 0.65)',
+                  background: 'var(--bg-subtle)',
                   borderLeft: '3px solid var(--accent-arc)',
                   borderRadius: '0 var(--radius-sm) var(--radius-sm) 0',
                   fontSize: '0.9rem',

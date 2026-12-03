@@ -6,8 +6,20 @@ import type {
   QuestaoEnriquecida
 } from '../types/fatec';
 
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+const apiKey = (import.meta.env.VITE_GEMINI_API_KEY || '').trim();
+
+const ai = apiKey
+  ? new GoogleGenAI({
+      apiKey,
+      httpOptions: { apiVersion: 'v1beta' }
+    })
+  : null;
+
+const MODELOS_ATIVOS = [
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash',
+  'gemini-2.5-flash'
+];
 
 const SYSTEM_INSTRUCTION = `
 Você é um engenheiro e tutor especialista no Vestibular da Fatec, preparando um candidato para o curso de Tecnologia em Soldagem (onde Matemática e Física têm PESO 2).
@@ -23,15 +35,78 @@ Diretrizes obrigatórias:
 `;
 
 export function hasApiKey(): boolean {
-  return Boolean(apiKey && apiKey.trim().length > 10);
+  const limpa = apiKey.trim();
+  return Boolean(limpa.length > 20 && (limpa.startsWith('AQ.') || limpa.startsWith('AIza')));
+}
+
+function extrairJsonSeguro<T>(textoBruto: string): T {
+  const limpo = textoBruto
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  return JSON.parse(limpo) as T;
+}
+
+function aguardar(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function gerarComFallback(
+  prompt: string,
+  opcoes: {
+    temperatura?: number;
+    jsonEstruturado?: boolean;
+  } = {}
+): Promise<string> {
+  if (!ai) {
+    throw new Error('VITE_GEMINI_API_KEY não configurada no arquivo .env.');
+  }
+
+  let ultimoErro: unknown = null;
+
+  for (const modelo of MODELOS_ATIVOS) {
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelo,
+          contents: prompt,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            temperature: opcoes.temperatura ?? 0.3,
+            ...(opcoes.jsonEstruturado ? { responseMimeType: 'application/json' } : {})
+          }
+        });
+
+        if (response.text) {
+          return response.text;
+        }
+      } catch (err: unknown) {
+        ultimoErro = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        const isSobrecarga503 =
+          msg.includes('503') ||
+          msg.toLowerCase().includes('unavailable') ||
+          msg.toLowerCase().includes('overloaded');
+
+        if (isSobrecarga503 && tentativa === 0) {
+          await aguardar(1200);
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  throw ultimoErro;
 }
 
 export async function explicarQuestaoIA(
   questao: QuestaoEnriquecida,
   alternativaMarcada: LetraAlternativa | null
 ): Promise<string> {
-  if (!ai) {
-    return 'Configure sua chave VITE_GEMINI_API_KEY no arquivo .env na raiz do projeto para ativar o Tutor IA em tempo real.';
+  if (!hasApiKey()) {
+    return 'Configure sua chave VITE_GEMINI_API_KEY no arquivo .env na raiz do projeto e reinicie o servidor.';
   }
 
   const prompt = `
@@ -47,28 +122,20 @@ Alternativa escolhida pelo aluno: ${alternativaMarcada || 'Nenhuma (o aluno pedi
 Explique a resolução completa do zero, fortalecendo a base matemática/física exigida.
 `;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      temperature: 0.25
-    }
-  });
-
-  return response.text ?? 'Não foi possível gerar a resposta no momento.';
+  const texto = await gerarComFallback(prompt, { temperatura: 0.25 });
+  return texto || 'Não foi possível gerar a resposta no momento.';
 }
+
+type RetornoSimulado = PacoteSimuladoIA | null;
 
 export async function gerarSimuladoOuDesafioIA(
   historicoErros: string[],
   focoSolicitado = 'Matemática e Física Peso 2'
-): Promise<PacoteSimuladoIA | null> {
-  if (!ai) {
-    return null;
-  }
+): Promise<RetornoSimulado> {
+  if (!hasApiKey()) return null;
 
   const prompt = `
-Com base no perfil das últimas 5 provas da Fatec:
+Com base no perfil das últimas provas da Fatec:
 ${JSON.stringify(MAPA_PADRAO_BANCAS)}
 
 E nos tópicos em que o estudante teve dificuldade recente:
@@ -77,7 +144,7 @@ ${JSON.stringify(historicoErros)}
 Foco solicitado agora: ${focoSolicitado}
 
 Crie um mini-simulado inédito de 3 questões no estilo exato da Fatec (enunciado contextualizado + 5 alternativas A a E) focado em consolidar a base para Soldagem.
-Retorne EXCLUSIVAMENTE um JSON válido seguindo exatamente esta estrutura:
+Retorne EXCLUSIVAMENTE um JSON válido seguindo exatamente esta estrutura (sem markdown):
 {
   "titulo": "Nome do Treino",
   "questoes": [
@@ -101,18 +168,13 @@ Retorne EXCLUSIVAMENTE um JSON válido seguindo exatamente esta estrutura:
 }
 `;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      temperature: 0.4,
-      responseMimeType: 'application/json'
-    }
+  const texto = await gerarComFallback(prompt, {
+    temperatura: 0.4,
+    jsonEstruturado: true
   });
 
-  if (!response.text) return null;
-  return JSON.parse(response.text) as PacoteSimuladoIA;
+  if (!texto) return null;
+  return extrairJsonSeguro<PacoteSimuladoIA>(texto);
 }
 
 export interface EstatisticasResumo {
@@ -123,8 +185,8 @@ export interface EstatisticasResumo {
 }
 
 export async function gerarPlanoEstudoIA(estatisticas: EstatisticasResumo): Promise<string> {
-  if (!ai) {
-    return 'Configure a chave VITE_GEMINI_API_KEY no arquivo .env para gerar seu roteiro personalizado com base no seu desempenho.';
+  if (!hasApiKey()) {
+    return 'Configure sua chave VITE_GEMINI_API_KEY no arquivo .env para gerar seu roteiro personalizado com base no seu desempenho.';
   }
 
   const prompt = `
@@ -134,19 +196,11 @@ ${JSON.stringify(estatisticas)}
 Padrão histórico da banca:
 ${JSON.stringify(MAPA_PADRAO_BANCAS)}
 
-Monte um plano de ação prático para os próximos 7 dias, priorizando a construção da base de Matemática e Física (Peso 2). Seja direto, técnico e encorajador, sem usar emojis.
+Monte um plano de ação prático para os próximos 11 dias, priorizando a construção da base de Matemática e Física (Peso 2). Seja direto, técnico e encorajador, sem usar emojis.
 `;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      temperature: 0.35
-    }
-  });
-
-  return response.text ?? 'Não foi possível gerar o plano de estudos agora.';
+  const texto = await gerarComFallback(prompt, { temperatura: 0.35 });
+  return texto || 'Não foi possível gerar o plano de estudos agora.';
 }
 
 export interface DesafioPegadinhaIA {
@@ -159,10 +213,12 @@ export interface DesafioPegadinhaIA {
   resolucaoPassoAPasso: string;
 }
 
+type RetornoPegadinha = DesafioPegadinhaIA | null;
+
 export async function gerarDesafioPegadinhaIA(
   temaFoco = 'Matemática e Física Peso 2 aplicada à rotina e mecânica'
-): Promise<DesafioPegadinhaIA | null> {
-  if (!ai) return null;
+): Promise<RetornoPegadinha> {
+  if (!hasApiKey()) return null;
 
   const prompt = `
 Crie 1 questão inédita no estilo exato da banca Fundação FAT (Vestibular Fatec - curso de Soldagem), contextualizada em uma situação real de rotina (transporte, orçamento comercial, medição de peças, consumo elétrico ou oficina).
@@ -174,7 +230,7 @@ A questão DEVE conter propositalmente uma das pegadinhas clássicas da Fatec:
 - Porcentagem sucessiva ou escala de gráfico;
 - Negação / exceção no comando da pergunta.
 
-Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura:
+Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura (sem markdown):
 {
   "cenarioRotina": "Ex: No trajeto de ônibus / Conferindo orçamento de chapas",
   "disciplina": "Matemática ou Física",
@@ -192,16 +248,11 @@ Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura:
 }
 `;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      temperature: 0.45,
-      responseMimeType: 'application/json'
-    }
+  const texto = await gerarComFallback(prompt, {
+    temperatura: 0.45,
+    jsonEstruturado: true
   });
 
-  if (!response.text) return null;
-  return JSON.parse(response.text) as DesafioPegadinhaIA;
+  if (!texto) return null;
+  return extrairJsonSeguro<DesafioPegadinhaIA>(texto);
 }

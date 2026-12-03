@@ -518,3 +518,21 @@ body {
   color: var(--accent-arc-hover);
   font-size: 0.85rem;
 }
+
+/* Garante superfícies claras em selects, textareas e caixas internas */
+select,
+textarea,
+input[type="text"],
+input[type="search"] {
+  background-color: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+.ai-markdown {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-accent);
+}

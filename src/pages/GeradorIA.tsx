@@ -77,7 +77,7 @@ export default function GeradorIA({ progresso, onAdicionarQuestoesIA }: GeradorI
           onChange={(e) => setFoco(e.target.value)}
           style={{
             width: '100%',
-            background: 'rgba(10, 14, 23, 0.9)',
+            background: 'var(--bg-elevated)',
             color: 'var(--text-primary)',
             border: '1px solid var(--border-subtle)',
             borderRadius: 'var(--radius-md)',

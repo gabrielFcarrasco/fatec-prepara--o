@@ -209,8 +209,8 @@ export default function Dashboard({ progresso, onNavigate }: DashboardProps) {
                 marginTop: 8,
                 padding: 14,
                 borderRadius: 'var(--radius-md)',
-                background: 'rgba(11, 15, 23, 0.75)',
-                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border-accent)',
                 maxHeight: 340,
                 overflowY: 'auto'
               }}
